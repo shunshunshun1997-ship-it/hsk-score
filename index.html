@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSK Score | Horseshoe Kidney RAPN Complexity System</title>
+    <meta name="description" content="馬蹄腎(HSK)に対するRAPNの外科的難易度を定量化する新しいスコアリングシステム。">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+        }
+        h1, h2, h3, .eng-font {
+            font-family: 'Montserrat', 'Noto Sans JP', sans-serif;
+        }
+        .hero-pattern {
+            background-color: #1e293b;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23334155' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .option-card {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            border: 2px solid transparent;
+            touch-action: manipulation;
+        }
+        .option-card:active { transform: scale(0.98); }
+        .option-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .option-card.selected {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+        .option-card.selected .check-icon { opacity: 1; }
+        .check-icon { opacity: 0; transition: opacity 0.2s; }
+        
+        /* Navigation active state */
+        .nav-link.active { color: #3b82f6; font-weight: 700; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Navigation -->
+    <nav class="bg-white/90 backdrop-blur-md shadow-sm fixed w-full z-50 transition-all duration-300">
+        <div class="container mx-auto px-6 h-16 flex justify-between items-center">
+            <a href="#" class="text-xl font-bold flex items-center gap-2">
+                <span class="bg-slate-800 text-white px-2 py-1 rounded text-sm tracking-widest">HSK</span>
+                <span class="text-slate-700 hidden sm:inline">SCORE</span>
+            </a>
+            <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-500">
+                <a href="#intro" class="hover:text-blue-600 transition">Introduction</a>
+                <a href="#calculator" class="hover:text-blue-600 transition">Calculator</a>
+                <a href="#definitions" class="hover:text-blue-600 transition">Definitions</a>
+                <a href="#references" class="hover:text-blue-600 transition">References</a>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="openQRModal()" class="text-slate-500 hover:text-slate-800 transition" title="Share via QR">
+                    <i class="fa-solid fa-qrcode text-lg"></i>
+                </button>
+                <a href="#calculator" class="bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-bold hover:bg-blue-700 transition shadow-md">
+                    Start Calculation
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header id="home" class="hero-pattern text-white pt-32 pb-24 md:pt-48 md:pb-32 relative overflow-hidden">
+        <div class="container mx-auto px-6 relative z-10 text-center">
+            <span class="inline-block py-1 px-3 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-bold tracking-wider mb-6">
+                PROPOSED SYSTEM
+            </span>
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 leading-tight">
+                HSK Score for <br class="md:hidden"/>Horseshoe Kidney RAPN
+            </h1>
+            <p class="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-10 leading-relaxed">
+                既存のRENALスコアに加え、馬蹄腎特有の<br class="hidden md:inline">
+                「解剖学的・外科的難易度」を定量化する新しい指標。
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#calculator" class="bg-blue-600 text-white px-8 py-4 rounded-lg font-bold hover:bg-blue-700 transition shadow-lg transform hover:-translate-y-1 flex items-center justify-center">
+                    <i class="fa-solid fa-calculator mr-2"></i> スコアを計算する
+                </a>
+                <a href="#definitions" class="bg-slate-700 text-white px-8 py-4 rounded-lg font-bold hover:bg-slate-600 transition shadow-lg transform hover:-translate-y-1">
+                    詳細を見る
+                </a>
+            </div>
+        </div>
+        <!-- Abstract Background Shape -->
+        <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-none rotate-180">
+            <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none" class="relative block h-[60px] w-[calc(100%+1.3px)] fill-slate-50">
+                <path d="M1200 120L0 16.48 0 0 1200 0 1200 120z" class="shape-fill"></path>
+            </svg>
+        </div>
+    </header>
+
+    <!-- Introduction Section -->
+    <section id="intro" class="py-20 bg-slate-50">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto text-center mb-16">
+                <h2 class="text-3xl font-bold text-slate-800 mb-4">Why HSK Score?</h2>
+                <div class="w-16 h-1 bg-blue-500 mx-auto rounded"></div>
+                <p class="mt-8 text-slate-600 leading-relaxed text-lg text-justify md:text-center">
+                    馬蹄腎（Horseshoe Kidney: HSK）に対するロボット支援腎部分切除術（RAPN）は、特有の解剖学的異常により技術的に困難です。
+                    従来のRENALスコアは「腫瘍の複雑さ」を評価しますが、「馬蹄腎自体の難易度（ポート配置、血管処理、峡部操作）」は評価できません。
+                    HSK Scoreは、これらを統合し、最適な外科戦略を導き出すために設計されました。
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 text-center hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-4">H</div>
+                    <h3 class="text-xl font-bold mb-2">Height</h3>
+                    <p class="text-sm text-slate-500">腫瘍の高さと局在。<br>ポート配置の難易度を決定。</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 text-center hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-4">S</div>
+                    <h3 class="text-xl font-bold mb-2">Supply</h3>
+                    <p class="text-sm text-slate-500">血管供給（Graves分類）。<br>血管処理と剥離範囲を決定。</p>
+                </div>
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 text-center hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-4">K</div>
+                    <h3 class="text-xl font-bold mb-2">Kinetic</h3>
+                    <p class="text-sm text-slate-500">可動性と峡部構造。<br>アプローチと展開の制限を評価。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Calculator Section -->
+    <section id="calculator" class="py-20 bg-white relative">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-slate-800">HSK Score Calculator</h2>
+                <p class="text-slate-500 mt-2">各項目を選択して、難易度と推奨戦略を表示します。</p>
+            </div>
+
+            <!-- Calculator Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <!-- Input Column -->
+                <div class="lg:col-span-2 space-y-8">
+                    
+                    <!-- H -->
+                    <div class="bg-slate-50 rounded-xl p-6 border border-slate-200">
+                        <div class="flex items-center mb-4">
+                            <span class="bg-blue-600 text-white font-bold w-8 h-8 rounded-lg flex items-center justify-center mr-3">H</span>
+                            <h3 class="font-bold text-lg">Height & Tumor Location</h3>
+                        </div>
+                        <div class="grid sm:grid-cols-3 gap-4">
+                            <div onclick="selectOption('h', 1)" id="h-1" class="option-card bg-white p-4 rounded-lg shadow-sm relative">
+                                <i class="fa-solid fa-check-circle text-blue-600 absolute top-3 right-3 check-icon"></i>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">1 point</span>
+                                <h4 class="font-bold text-slate-800 mt-1 mb-2">Standard</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">上極〜中部の外側。<br>通常のポート配置が可能。</p>
+                            </div>
+                            <div onclick="selectOption('h', 2)" id="h-2" class="option-card bg-white p-4 rounded-lg shadow-sm relative">
+                                <i class="fa-solid fa-check-circle text-blue-600 absolute top-3 right-3 check-icon"></i>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">2 points</span>
+                                <h4 class="font-bold text-slate-800 mt-1 mb-2">Low</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">下極。<br>ポート全体を尾側へシフト。</p>
+                            </div>
+                            <div onclick="selectOption('h', 3)" id="h-3" class="option-card bg-white p-4 rounded-lg shadow-sm relative">
+                                <i class="fa-solid fa-check-circle text-blue-600 absolute top-3 right-3 check-icon"></i>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">3 points</span>
+                                <h4 class="font-bold text-slate-800 mt-1 mb-2">Isthmus</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">峡部・骨盤内。<br>超低位ポート、干渉リスク大。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- S -->
+                    <div class="bg-slate-50 rounded-xl p-6 border border-slate-200">
+                        <div class="flex items-center mb-4">
+                            <span class="bg-red-500 text-white font-bold w-8 h-8 rounded-lg flex items-center justify-center mr-3">S</span>
+                            <h3 class="font-bold text-lg">Supply (Graves Classification)</h3>
+                        </div>
+                        <div class="grid sm:grid-cols-3 gap-4">
+                            <div onclick="selectOption('s', 1)" id="s-1" class="option-card bg-white p-4 rounded-lg shadow-sm relative">
+                                <i class="fa-solid fa-check-circle text-blue-600 absolute top-3 right-3 check-icon"></i>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">1 point</span>
+                                <h4 class="font-bold text-slate-800 mt-1 mb-2">Simple</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Graves Type A, B<br>峡部血管なし/細径。</p>
+                            </div>
+                            <div onclick="selectOption('s', 2)" id="s-2" class="option-card bg-white p-4 rounded-lg shadow-sm relative">
+                                <i class="fa-solid fa-check-circle text-blue-600 absolute top-3 right-3 check-icon"></i>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">2 points</span>
+                                <h4 class="font-bold text-slate-800 mt-1 mb-2">Aortic</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Type C, D (大動脈直接分枝)。<br>選択的クランプ必須。</p>
+                            </div>
+                            <div onclick="selectOption('s', 3)" id="s-3" class="option-card bg-white p-4 rounded-lg shadow-sm relative">
+                                <i class="fa-solid fa-check-circle text-blue-600 absolute top-3 right-3 check-icon"></i>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">3 points</span>
+                                <h4 class="font-bold text-slate-800 mt-1 mb-2">Complex</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Type E, F (腸骨/複雑)。<br>広範な骨盤内展開が必要。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- K -->
+                    <div class="bg-slate-50 rounded-xl p-6 border border-slate-200">
+                        <div class="flex items-center mb-4">
+                            <span class="bg-green-600 text-white font-bold w-8 h-8 rounded-lg flex items-center justify-center mr-3">K</span>
+                            <h3 class="font-bold text-lg">Kinetic & Kidney Fusion</h3>
+                        </div>
+                        <div class="grid sm:grid-cols-3 gap-4">
+                            <div onclick="selectOption('k', 1)" id="k-1" class="option-card bg-white p-4 rounded-lg shadow-sm relative">
+                                <i class="fa-solid fa-check-circle text-blue-600 absolute top-3 right-3 check-icon"></i>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">1 point</span>
+                                <h4 class="font-bold text-slate-800 mt-1 mb-2">Movable</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">峡部関与なし/可動性あり。<br>後腹膜アプローチ可能。</p>
+                            </div>
+                            <div onclick="selectOption('k', 2)" id="k-2" class="option-card bg-white p-4 rounded-lg shadow-sm relative">
+                                <i class="fa-solid fa-check-circle text-blue-600 absolute top-3 right-3 check-icon"></i>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">2 points</span>
+                                <h4 class="font-bold text-slate-800 mt-1 mb-2">Transectable</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">峡部離断可能（実質のみ）。<br>離断により可動性を確保。</p>
+                            </div>
+                            <div onclick="selectOption('k', 3)" id="k-3" class="option-card bg-white p-4 rounded-lg shadow-sm relative">
+                                <i class="fa-solid fa-check-circle text-blue-600 absolute top-3 right-3 check-icon"></i>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wide">3 points</span>
+                                <h4 class="font-bold text-slate-800 mt-1 mb-2">Fixed</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">離断不可（尿路合流）。<br>背側展開不能。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result Column -->
+                <div class="lg:col-span-1">
+                    <div class="bg-slate-900 text-white rounded-2xl p-8 shadow-2xl sticky top-24">
+                        <h3 class="text-lg font-bold text-slate-400 mb-6 uppercase tracking-wider text-center">Score Result</h3>
+                        
+                        <div class="flex justify-center items-end mb-8">
+                            <span id="total-score" class="text-7xl font-bold leading-none">--</span>
+                            <span class="text-slate-500 text-xl font-medium mb-2 ml-2">/ 9</span>
+                        </div>
+
+                        <div id="result-content" class="hidden opacity-0 transition-opacity duration-500">
+                            <!-- Badge -->
+                            <div class="text-center mb-8">
+                                <span id="complexity-badge" class="inline-block px-4 py-2 rounded text-sm font-bold tracking-wide uppercase bg-slate-700">
+                                    Pending
+                                </span>
+                            </div>
+
+                            <!-- Strategy -->
+                            <div class="space-y-4 mb-8">
+                                <div class="bg-white/10 rounded-lg p-4 backdrop-blur-sm">
+                                    <h4 class="text-xs font-bold text-blue-300 uppercase mb-2"><i class="fa-solid fa-chess-knight mr-1"></i> Strategy</h4>
+                                    <ul id="strategy-list" class="text-sm text-slate-200 space-y-2 list-disc pl-4">
+                                        <!-- Dynamic -->
+                                    </ul>
+                                </div>
+
+                                <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4">
+                                    <h4 class="text-xs font-bold text-yellow-400 uppercase mb-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Warning</h4>
+                                    <p id="warning-text" class="text-xs text-slate-300">
+                                        <!-- Dynamic -->
+                                    </p>
+                                </div>
+                            </div>
+
+                            <button onclick="copyResult()" id="copy-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-4 rounded-lg transition shadow-lg flex items-center justify-center group">
+                                <i class="fa-regular fa-copy mr-2 group-hover:scale-110 transition"></i> 結果をコピー
+                            </button>
+                            <div id="copy-feedback" class="text-center text-green-400 text-xs h-4 mt-2 opacity-0 transition">Copied to clipboard!</div>
+                        </div>
+
+                        <div id="placeholder-msg" class="text-center text-slate-600 py-10">
+                            <i class="fa-solid fa-arrow-left mr-2"></i>Select all factors
+                        </div>
+
+                        <div class="mt-8 pt-6 border-t border-slate-700 text-center">
+                            <button onclick="resetCalculator()" class="text-xs text-slate-400 hover:text-white transition flex items-center justify-center w-full">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> Reset Calculator
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Definitions Detail Section -->
+    <section id="definitions" class="py-20 bg-slate-100">
+        <div class="container mx-auto px-6 max-w-5xl">
+            <h2 class="text-2xl font-bold text-slate-800 mb-10 text-center">Detailed Definitions</h2>
+            
+            <div class="space-y-6">
+                <!-- H Detail -->
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="flex items-center text-xl font-bold mb-4">
+                        <span class="bg-blue-100 text-blue-700 w-8 h-8 rounded flex items-center justify-center text-sm mr-3">H</span>
+                        Height & Tumor Location
+                    </h3>
+                    <div class="grid md:grid-cols-3 gap-6 text-sm">
+                        <div class="border-l-4 border-blue-200 pl-4">
+                            <strong class="block text-slate-800 mb-1">1: Standard</strong>
+                            <p class="text-slate-600">通常の腎位置に近い上極〜中部。標準的なポート配置が適用可能。</p>
+                        </div>
+                        <div class="border-l-4 border-blue-400 pl-4">
+                            <strong class="block text-slate-800 mb-1">2: Low</strong>
+                            <p class="text-slate-600">下極（大動脈分岐部レベル）。腸骨稜との干渉を避けるため、全ポートを頭側ではなく尾側へシフトする必要がある。</p>
+                        </div>
+                        <div class="border-l-4 border-blue-600 pl-4">
+                            <strong class="block text-slate-800 mb-1">3: Pelvic / Isthmus</strong>
+                            <p class="text-slate-600">峡部または骨盤内腎。ロボットアーム同士の干渉（Clashing）が頻発するため、Port-hoppingや特殊な配置が必須。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S Detail -->
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="flex items-center text-xl font-bold mb-4">
+                        <span class="bg-red-100 text-red-700 w-8 h-8 rounded flex items-center justify-center text-sm mr-3">S</span>
+                        Supply of Vessels (Graves)
+                    </h3>
+                    <div class="grid md:grid-cols-3 gap-6 text-sm">
+                        <div class="border-l-4 border-red-200 pl-4">
+                            <strong class="block text-slate-800 mb-1">1: Simple (A, B)</strong>
+                            <p class="text-slate-600">峡部への流入血管がない、または無視できるほど細い。通常の腎門部処理に準じる。</p>
+                        </div>
+                        <div class="border-l-4 border-red-400 pl-4">
+                            <strong class="block text-slate-800 mb-1">2: Aortic (C, D)</strong>
+                            <p class="text-slate-600">大動脈から峡部へ直接流入する動脈がある。大動脈前面の剥離が必要。</p>
+                        </div>
+                        <div class="border-l-4 border-red-600 pl-4">
+                            <strong class="block text-slate-800 mb-1">3: Complex (E, F)</strong>
+                            <p class="text-slate-600">腸骨動脈からの分枝や、複雑な静脈還流異常を伴う。高度な血管処理技術が必要。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- K Detail -->
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="flex items-center text-xl font-bold mb-4">
+                        <span class="bg-green-100 text-green-700 w-8 h-8 rounded flex items-center justify-center text-sm mr-3">K</span>
+                        Kinetic & Kidney Fusion
+                    </h3>
+                    <div class="grid md:grid-cols-3 gap-6 text-sm">
+                        <div class="border-l-4 border-green-200 pl-4">
+                            <strong class="block text-slate-800 mb-1">1: Movable</strong>
+                            <p class="text-slate-600">峡部が腫瘍に関与しないため、可動性が保たれている。</p>
+                        </div>
+                        <div class="border-l-4 border-green-400 pl-4">
+                            <strong class="block text-slate-800 mb-1">2: Transectable</strong>
+                            <p class="text-slate-600">峡部は実質のみで構成され、離断が可能。離断により可動性を得られるが、切断面の止血操作が増える。</p>
+                        </div>
+                        <div class="border-l-4 border-green-600 pl-4">
+                            <strong class="block text-slate-800 mb-1">3: Fixed / Confluent</strong>
+                            <p class="text-slate-600">峡部に尿路（Calices）が含まれ離断不可。腎臓は脊椎に固定されたままであり、背側への展開が物理的に不可能。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- References -->
+    <section id="references" class="py-16 bg-slate-900 text-slate-400 text-sm">
+        <div class="container mx-auto px-6 max-w-4xl">
+            <h3 class="text-white font-bold mb-6 text-lg">Key References</h3>
+            <ul class="space-y-4 list-decimal pl-5">
+                <li>
+                    <span class="text-slate-200 font-bold">Yamamichi G, et al.</span> 
+                    Retroperitoneal robot-assisted partial nephrectomy for renal cell carcinoma in a horseshoe kidney. 
+                    <i class="italic">IJU Case Rep.</i> 2019. (Score: H1-S1-K1)
+                </li>
+                <li>
+                    <span class="text-slate-200 font-bold">Numakura K, et al.</span> 
+                    Robot-assisted partial nephrectomy for horseshoe kidney: A hybrid approach. 
+                    <i class="italic">Int Cancer Conf J.</i> 2019. (Score: H2-S2-K3)
+                </li>
+                <li>
+                    <span class="text-slate-200 font-bold">Kobari Y, et al.</span> 
+                    Robot-assisted partial nephrectomy for complex renal tumors in horseshoe kidneys. 
+                    <i class="italic">Urol Case Rep.</i> 2021.
+                </li>
+                <li>
+                    <span class="text-slate-200 font-bold">Sawada Y, et al.</span> 
+                    Seven-port approach for robot-assisted partial nephrectomy in horseshoe kidney with complex vasculature. 
+                    <i class="italic">Asian J Endosc Surg.</i> 2022. (Score: H3-S3-K2)
+                </li>
+                <li>
+                    <span class="text-slate-200 font-bold">Campi R, et al.</span> 
+                    Hyper-accuracy three-dimensional reconstruction for robotic partial nephrectomy in horseshoe kidneys. 
+                    <i class="italic">Int J Urol.</i> 2018.
+                </li>
+            </ul>
+            <div class="mt-12 pt-8 border-t border-slate-800 text-center text-xs">
+                <p>&copy; 2024 HSK Score Project. This tool is for educational and clinical support purposes only.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- QR Modal -->
+    <div id="qr-modal" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center backdrop-blur-sm p-4 transition-opacity" onclick="closeQRModal()">
+        <div class="bg-white p-8 rounded-2xl max-w-sm w-full relative shadow-2xl transform scale-100" onclick="event.stopPropagation()">
+            <button onclick="closeQRModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition">
+                <i class="fa-solid fa-times text-xl"></i>
+            </button>
+            <div class="text-center">
+                <h3 class="font-bold text-xl mb-2 text-slate-800">Share HSK Score</h3>
+                <p class="text-xs text-slate-500 mb-6">Scan to open on mobile devices</p>
+                <div class="bg-white p-2 inline-block rounded-xl border border-slate-200 shadow-inner">
+                    <div id="qrcode" class="flex justify-center"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Footer (Sticky) -->
+    <div id="mobile-footer" class="fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.1)] p-4 flex justify-between items-center lg:hidden z-40 transition-transform duration-300 translate-y-full">
+        <div>
+            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Current Score</p>
+            <div class="flex items-baseline">
+                <span id="mobile-total-score" class="text-2xl font-bold text-slate-800">--</span>
+                <span class="text-xs text-slate-400 ml-1">/ 9</span>
+            </div>
+        </div>
+        <button onclick="scrollToResult()" id="mobile-result-btn" class="bg-slate-200 text-slate-400 px-6 py-3 rounded-full font-bold shadow-sm transition-all text-sm disabled:opacity-50" disabled>
+            View Result
+        </button>
+    </div>
+
+    <script>
+        // State
+        const scores = { h: null, s: null, k: null };
+
+        // Functions
+        function selectOption(category, value) {
+            scores[category] = value;
+            
+            // UI Update
+            document.querySelectorAll(`[id^="${category}-"]`).forEach(el => el.classList.remove('selected'));
+            document.getElementById(`${category}-${value}`).classList.add('selected');
+
+            calculate();
+        }
+
+        function calculate() {
+            const { h, s, k } = scores;
+            const mobileFooter = document.getElementById('mobile-footer');
+            const mobileTotal = document.getElementById('mobile-total-score');
+            const mobileBtn = document.getElementById('mobile-result-btn');
+
+            // Mobile Footer Visibility
+            if (h || s || k) {
+                mobileFooter.classList.remove('translate-y-full');
+                const current = (h||0) + (s||0) + (k||0);
+                mobileTotal.innerText = current > 0 ? current : '--';
+            }
+
+            if (h && s && k) {
+                const total = h + s + k;
+                
+                // Logic
+                let complexity, badgeClass, strategies, warning;
+                if (total <= 4) {
+                    complexity = 'Low Complexity';
+                    badgeClass = 'bg-green-500 text-white shadow-green-500/50';
+                    strategies = [
+                        '標準的なRAPNポート配置で施行可能',
+                        '後腹膜アプローチ (Retroperitoneal) も良い適応',
+                        '通常腎に近い感覚で手術可能'
+                    ];
+                    warning = '特段の追加リスクは低いが、基本解剖の確認は必須';
+                } else if (total <= 7) {
+                    complexity = 'Intermediate Complexity';
+                    badgeClass = 'bg-yellow-500 text-white shadow-yellow-500/50';
+                    strategies = [
+                        '経腹膜アプローチ (Transperitoneal) 推奨',
+                        'ポート配置を「低位 (Low)」にシフト',
+                        '3Dシミュレーションによる選択的クランプ計画'
+                    ];
+                    warning = 'Sスコアが高い場合は出血リスクに注意。ポート位置の微調整が鍵。';
+                } else {
+                    complexity = 'High Complexity';
+                    badgeClass = 'bg-red-600 text-white shadow-red-600/50';
+                    strategies = [
+                        '多ポート配置 (7-port / Port-hopping) 準備',
+                        '高度3Dナビゲーションの常時併用を推奨',
+                        '極端な低位ポートと「覗き込み」操作'
+                    ];
+                    warning = '難易度極大。K3(離断不可)は視野制限、S3は大量出血への厳重な備えが必要。';
+                }
+
+                // Render Main Result
+                document.getElementById('total-score').innerText = total;
+                document.getElementById('placeholder-msg').classList.add('hidden');
+                
+                const content = document.getElementById('result-content');
+                content.classList.remove('hidden');
+                // Small delay for fade in
+                setTimeout(() => content.classList.remove('opacity-0'), 50);
+
+                const badge = document.getElementById('complexity-badge');
+                badge.className = `inline-block px-4 py-2 rounded text-sm font-bold tracking-wide uppercase shadow-lg transition-colors ${badgeClass}`;
+                badge.innerText = complexity;
+
+                document.getElementById('strategy-list').innerHTML = strategies.map(s => `<li>${s}</li>`).join('');
+                document.getElementById('warning-text').innerText = warning;
+
+                // Mobile Button Enable
+                mobileBtn.disabled = false;
+                mobileBtn.classList.remove('bg-slate-200', 'text-slate-400');
+                mobileBtn.classList.add('bg-blue-600', 'text-white', 'shadow-lg');
+
+            }
+        }
+
+        function resetCalculator() {
+            scores.h = null; scores.s = null; scores.k = null;
+            document.querySelectorAll('.option-card').forEach(el => el.classList.remove('selected'));
+            
+            document.getElementById('total-score').innerText = '--';
+            document.getElementById('result-content').classList.add('hidden', 'opacity-0');
+            document.getElementById('placeholder-msg').classList.remove('hidden');
+            document.getElementById('mobile-footer').classList.add('translate-y-full');
+            
+            const mb = document.getElementById('mobile-result-btn');
+            mb.disabled = true;
+            mb.classList.add('bg-slate-200', 'text-slate-400');
+            mb.classList.remove('bg-blue-600', 'text-white');
+        }
+
+        function scrollToResult() {
+            // Simply scroll to calculator section on mobile if result is ready
+            const el = document.getElementById('calculator');
+            // Offset for sticky header
+            const offset = 80; 
+            const bodyRect = document.body.getBoundingClientRect().top;
+            const elementRect = el.getBoundingClientRect().top;
+            const elementPosition = elementRect - bodyRect;
+            const offsetPosition = elementPosition - offset;
+
+            window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+        }
+
+        function copyResult() {
+            const total = document.getElementById('total-score').innerText;
+            const complexity = document.getElementById('complexity-badge').innerText;
+            const text = `HSK Score Analysis\nTotal: ${total}/9 (${complexity})\nChecked at: ${window.location.href}`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const fb = document.getElementById('copy-feedback');
+                fb.classList.remove('opacity-0');
+                setTimeout(() => fb.classList.add('opacity-0'), 2000);
+            });
+        }
+
+        function openQRModal() {
+            document.getElementById('qr-modal').classList.remove('hidden');
+            const container = document.getElementById('qrcode');
+            container.innerHTML = '';
+            new QRCode(container, {
+                text: window.location.href,
+                width: 180,
+                height: 180
+            });
+        }
+
+        function closeQRModal() {
+            document.getElementById('qr-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
